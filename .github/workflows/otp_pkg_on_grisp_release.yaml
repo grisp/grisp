@@ -59,10 +59,14 @@ jobs:
         run: |
           rebar3 grisp configure -i false --otp_version="=${MATRIX_OTP}" --jit ${JIT} --dest="_deploy"
           mkdir robot/_deploy
-          sed -i 's/grisp/${{ matrix.deps }}/' robot/src/robot.app.src
-          sed -i '/{deps, \[/,/\]}/s/grisp/${{ matrix.deps }}/' robot/rebar.config
+          sed -i "s/grisp/$MATRIX_DEPS/" robot/src/robot.app.src
+          sed -i -e "1i {deps, [$MATRIX_DEPS]}." \
+            -e '/^{deps, \[.*\]}\.$/d' \
+            -e '/^{deps, \[/,/^\]}\.$/d' \
+            robot/rebar.config
           cat robot/rebar.config
         env:
+          MATRIX_DEPS: ${{ matrix.deps }}
           MATRIX_OTP: ${{matrix.otp}}
           JIT: ${{matrix.jit}}
       - name: Try to Deploy
@@ -153,10 +157,14 @@ jobs:
         run: |
           rebar3 grisp configure -i false --otp_version="=${MATRIX_OTP}" --jit ${JIT} --dest="_deploy"
           mkdir robot/_deploy
-          sed -i 's/grisp/${{ matrix.deps }}/' robot/src/robot.app.src
-          sed -i '/{deps, \[/,/\]}/s/grisp/${{ matrix.deps }}/' robot/rebar.config
+          sed -i "s/grisp/$MATRIX_DEPS/" robot/src/robot.app.src
+          sed -i -e "1i {deps, [$MATRIX_DEPS]}." \
+            -e '/^{deps, \[.*\]}\.$/d' \
+            -e '/^{deps, \[/,/^\]}\.$/d' \
+            robot/rebar.config
           cat robot/rebar.config
         env:
+          MATRIX_DEPS: ${{ matrix.deps }}
           MATRIX_OTP: ${{matrix.otp}}
           JIT: ${{matrix.jit}}
       - name: Recompose package name

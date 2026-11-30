@@ -22,7 +22,6 @@ jobs:
     environment: release
     permissions:
       contents: write # Push the commit and tag. Create the GitHub release.
-      actions: write # Dispatch the OTP package workflow.
       id-token: write # Request an OIDC token for Hex.
     env:
       RELEASE_BRANCH: ${{ github.event.repository.default_branch }}
@@ -320,11 +319,6 @@ jobs:
           if check_release; then exit 0; fi
           echo "Could not confirm GitHub release $RELEASE_VERSION after 5 attempts." >&2
           exit 1
-
-      - name: Start the GRiSP OTP package workflow
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh workflow run otp_pkg_on_grisp_release.yaml --ref "$RELEASE_VERSION"
 
       - name: Publish to Hex
         if: steps.hex.outputs.exists != 'true'
