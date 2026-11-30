@@ -14,7 +14,7 @@
 3. Open the new **Release** run in [GitHub Actions](https://github.com/grisp/grisp/actions/workflows/release.yml).
 4. Get the Hex approval link from the **Publish to Hex** step log. For a docs
    upload by itself, use the **Publish the Hex documentation** step log.
-5. Give the link to the person who can approve the release on Hex.
+5. Follow the steps in [Generate prebuilt OTP packages](#generate-prebuilt-otp-packages).
 
 The person who approves the release must complete two-factor authentication on Hex.
 The workflow creates the GitHub release before staging the package and documentation on Hex.
@@ -22,32 +22,17 @@ The job ends after the upload succeeds. Hex approval can happen later.
 
 ## Continue a release
 
-If Hex approval is pending after a successful run, give the approver the link
-from that run. After they approve it, replace `X.Y.Z` with the requested
-version and check the public Hex API.
-
-```sh
-curl --fail --silent --show-error --write-out '\nHTTP %{http_code}\n' \
-  https://hex.pm/api/packages/grisp/releases/X.Y.Z
-```
-
-Continue to the OTP builds once the API returns HTTP 200 with the requested
-version. If it returns HTTP 404, wait for the version to become public.
-
 If the run fails after pushing the tag, correct the cause and select
 **Re-run all jobs** on the original run. The workflow checks that the tag
 belongs to that run.
 
 ## Generate prebuilt OTP packages
 
-Once the requested GRiSP version is public on Hex, dispatch the existing OTP
-package workflow for the latest patch release in each of the four most
-recent major OTP series, starting at OTP 27. Use the [OTP versions table]
-and follow the [GitHub release handler][release handler].
-
-[release handler]: .github/workflows/on_grisp_release.yaml
-
-[OTP versions table]: https://raw.githubusercontent.com/erlang/otp/master/otp_versions.table
+1. Use the [OTP versions table] to find the four most recent major OTP series.
+2. Select the latest patch release in each series, starting at OTP 27.
+3. Replace `OTP_VERSION` with one selected version in each copy of the command.
+4. Paste the commands and the Hex approval link into your reply to the user.
+5. Tell the user to run the commands after Hex shows the approved GRiSP version.
 
 ```sh
 gh api --method POST repos/grisp/grisp/dispatches --input - <<'JSON'
@@ -55,14 +40,6 @@ gh api --method POST repos/grisp/grisp/dispatches --input - <<'JSON'
 JSON
 ```
 
-Replace `OTP_VERSION` with a version such as `29.0.6`. Find each dispatch in
-the [OTP package runs] and record its OTP version and individual run URL.
-Wait for all runs to finish and check their conclusions. In every
-`upload_artifacts` matrix job, confirm that either **Upload to S3** or
-**Download from S3 if artifact not found** succeeded. Report the run links
-and any failed jobs.
+End the release task after you give the user the link and commands.
 
-[OTP package runs]: https://github.com/grisp/grisp/actions/workflows/otp_pkg_on_grisp_release.yaml
-
-Releases created by the workflow's `GITHUB_TOKEN` skip the automatic
-`release: published` trigger.
+[OTP versions table]: https://raw.githubusercontent.com/erlang/otp/master/otp_versions.table
