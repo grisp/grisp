@@ -24,23 +24,21 @@ jobs:
             echo "should_continue=false" >> $GITHUB_OUTPUT
             echo "No release tag returned (null/empty). This may happen sometimes..."
             exit 0
-          else
-            echo "should_continue=true" >> $GITHUB_OUTPUT
           fi
 
           if [[ "$tag" != OTP-* ]]; then
             echo "A non-release tag was detected. Value was: ${tag}. Stopping execution"
-            exit 1
+            exit 0
           fi
 
-          printf '%s' "$release_json" | jq -r '.assets[].name' | grep -qi 'README' 
-          if [[ $? -ne 0 ]]; then
+          if ! printf '%s' "$release_json" | jq -r '.assets[].name' | grep -qi 'README'; then
             echo "No README found in release assets."
-            exit 1
+            exit 0
           fi
 
           echo "$tag" > last_seen_ver.txt
           echo "LAST_OTP=$(cat last_seen_ver.txt)" >> $GITHUB_ENV
+          echo "should_continue=true" >> $GITHUB_OUTPUT
 
       - uses: actions/cache@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5
         if: steps.get-version.outputs.should_continue == 'true'
